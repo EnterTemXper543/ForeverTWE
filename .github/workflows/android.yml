@@ -27,17 +27,18 @@ jobs:
       - name: Create Flutter project
         run: flutter create --platforms=android,ios --project-name sound_link build
 
-      - name: Add SoundLink application files
+      - name: Add SoundLink files
         run: |
           cp app/lib/main.dart build/lib/main.dart
           cp app/pubspec.yaml build/pubspec.yaml
           mkdir -p build/assets
           cp app/assets/icon.png build/assets/icon.png
 
-      - name: Configure application icon
+      - name: Configure application
         working-directory: build
         run: |
           sed -i '/^dev_dependencies:/a\  flutter_launcher_icons: ^0.14.4' pubspec.yaml
+
           cat >> pubspec.yaml <<'CONFIG'
 
           flutter_launcher_icons:
@@ -46,10 +47,37 @@ jobs:
             image_path: "assets/icon.png"
             min_sdk_android: 21
           CONFIG
+
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("android/app/src/main/AndroidManifest.xml")
+          xml = path.read_text()
+
+          permission = '    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'
+
+          service = """        <service
+                    android:name="com.example.flutter_media_controller.MediaNotificationListener"
+                    android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE"
+                    android:exported="false">
+                    <intent-filter>
+                        <action android:name="android.service.notification.NotificationListenerService" />
+                    </intent-filter>
+                </service>"""
+
+          if "android.permission.POST_NOTIFICATIONS" not in xml:
+              xml = xml.replace("<application", permission + "\n    <application", 1)
+
+          if "MediaNotificationListener" not in xml:
+              xml = xml.replace("</application>", service + "\n    </application>", 1)
+
+          path.write_text(xml)
+          PY
+
           flutter pub get
           dart run flutter_launcher_icons
 
-      - name: Set Android application name
+      - name: Set application name
         run: |
           sed -i 's/android:label="[^"]*"/android:label="SoundLink"/' build/android/app/src/main/AndroidManifest.xml
 
