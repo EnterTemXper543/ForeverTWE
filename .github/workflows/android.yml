@@ -11,6 +11,7 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -26,13 +27,33 @@ jobs:
       - name: Create Flutter project
         run: flutter create --platforms=android,ios --project-name sound_link build
 
+      - name: Add SoundLink application files
+        run: |
+          cp app/lib/main.dart build/lib/main.dart
+          cp app/pubspec.yaml build/pubspec.yaml
+          mkdir -p build/assets
+          cp app/assets/icon.png build/assets/icon.png
+
+      - name: Configure application icon
+        working-directory: build
+        run: |
+          sed -i '/^dev_dependencies:/a\  flutter_launcher_icons: ^0.14.4' pubspec.yaml
+          cat >> pubspec.yaml <<'CONFIG'
+
+          flutter_launcher_icons:
+            android: true
+            ios: false
+            image_path: "assets/icon.png"
+            min_sdk_android: 21
+          CONFIG
+          flutter pub get
+          dart run flutter_launcher_icons
+
       - name: Set Android application name
-        run: sed -i 's/android:label="build"/android:label="SoundLink"/' build/android/app/src/main/AndroidManifest.xml
+        run: |
+          sed -i 's/android:label="[^"]*"/android:label="SoundLink"/' build/android/app/src/main/AndroidManifest.xml
 
-      - name: Add SoundLink application
-        run: cp app/lib/main.dart build/lib/main.dart
-
-      - name: Build Android APK
+      - name: Build APK
         working-directory: build
         run: flutter build apk --debug
 
