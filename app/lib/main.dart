@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 
-void main() => runApp(const ForeverTWE());
+void main() => runApp(const SoundLink());
 
-class ForeverTWE extends StatelessWidget {
-  const ForeverTWE({super.key});
+class SoundLink extends StatelessWidget {
+  const SoundLink({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'ForeverTWE',
+      title: 'SoundLink',
       theme: ThemeData(
         brightness: Brightness.dark,
         scaffoldBackgroundColor: const Color(0xFF101218),
@@ -31,7 +31,7 @@ class HomePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ForeverTWE',
+        title: const Text('SoundLink',
           style: TextStyle(fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
@@ -135,7 +135,7 @@ class SettingsPage extends StatelessWidget {
       appBar: AppBar(title: const Text('Ustawienia')),
       body: const ListTile(
         leading: Icon(Icons.info_outline),
-        title: Text('ForeverTWE'),
+        title: Text('SoundLink'),
         subtitle: Text('Wersja 1.0.0'),
       ),
     );

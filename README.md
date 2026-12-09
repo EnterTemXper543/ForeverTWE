@@ -1,4 +1,4 @@
-# ForeverTWE
+# SoundLink
 
 Aplikacja mobilna do obsługi słuchawek Bluetooth, w tym Forever TWE-105 i innych kompatybilnych modeli.
 

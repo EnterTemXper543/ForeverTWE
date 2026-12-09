@@ -1,4 +1,4 @@
-name: ForeverTWE Android Build
+name: SoundLink Android Build
 
 on:
   push:
@@ -13,21 +13,30 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+
       - name: Create Flutter project
-        run: flutter create --platforms=android,ios --project-name forever_twe build
-      - name: Add ForeverTWE application
+        run: flutter create --platforms=android,ios --project-name sound_link build
+
+      - name: Set Android application name
+        run: sed -i 's/android:label="build"/android:label="SoundLink"/' build/android/app/src/main/AndroidManifest.xml
+
+      - name: Add SoundLink application
         run: cp app/lib/main.dart build/lib/main.dart
+
       - name: Build Android APK
         working-directory: build
         run: flutter build apk --debug
+
       - uses: actions/upload-artifact@v4
         with:
-          name: ForeverTWE-Android-APK
+          name: SoundLink-Android-APK
           path: build/build/app/outputs/flutter-apk/app-debug.apk
